@@ -3,6 +3,7 @@ import torch
 from PIL import Image
 from torchvision import transforms
 from transformers import AutoTokenizer
+from huggingface_hub import hf_hub_download
 
 from model import MultiModalModel
 from config import *
@@ -12,8 +13,15 @@ from config import *
 # ======================
 device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
+# Download model.pt from Hugging Face Hub if not already present locally
+MODEL_REPO = "shreya7689/ecg-report-model"
+MODEL_FILENAME = "model.pt"
+
+with st.spinner("Downloading model weights (first run only)..."):
+    model_path = hf_hub_download(repo_id=MODEL_REPO, filename=MODEL_FILENAME)
+
 model = MultiModalModel().to(device)
-model.load_state_dict(torch.load("model.pt", map_location=device))
+model.load_state_dict(torch.load(model_path, map_location=device))
 model.eval()
 
 tokenizer = AutoTokenizer.from_pretrained(TEXT_MODEL)
